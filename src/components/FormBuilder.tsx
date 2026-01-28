@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { FieldRenderer } from "./FieldRenderer.tsx";
 import { validateForm } from "../utils/validator.ts";
 import { autosave, loadAutosave, clearAutosave } from "../utils/autosave.ts";
-
-/* CLEAN DATA BY SCHEMA */
 const cleanDataBySchema = (schema: any[], data: any) => {
   const cleaned: any = {};
   schema.forEach((field) => {
@@ -26,8 +24,6 @@ export const FormBuilder = ({ schema }: any) => {
   const [data, setData] = useState<any>(loadAutosave() || {});
   const [errors, setErrors] = useState<any>({});
   const [submittedData, setSubmittedData] = useState<any>(null);
-
-  // Autosave every 4 seconds
   useEffect(() => {
     const id = setInterval(() => autosave(data), 4000);
     return () => clearInterval(id);
@@ -40,17 +36,13 @@ export const FormBuilder = ({ schema }: any) => {
     if (Object.keys(errs).length === 0) {
       const cleaned = cleanDataBySchema(schema, data);
       setSubmittedData(cleaned);
-
-      // Clear input fields after submit
       setData({});
-      clearAutosave(); // remove saved data so refresh doesn't restore it
+      clearAutosave(); 
     }
   };
 
   return (
     <div className="max-w-3xl mx-auto bg-white p-6 rounded shadow space-y-4">
-
-      {/* Render fields */}
       {schema.map((field: any) => {
         if (field.condition && !field.condition(data)) return null;
 
@@ -66,16 +58,12 @@ export const FormBuilder = ({ schema }: any) => {
           />
         );
       })}
-
-      {/* Submit button */}
       <button
         onClick={submit}
         className="bg-blue-600 text-white px-4 py-2 rounded mt-4"
       >
         Submit
       </button>
-
-      {/* JSON Output */}
       {submittedData && (
         <div className="mt-6 bg-black text-green-400 p-4 rounded text-sm">
           <h3 className="text-white mb-2 font-semibold">
